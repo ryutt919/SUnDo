@@ -49,3 +49,6 @@ app.*.map.json
 
 # OMC 실행 상태(도구가 만드는 임시 파일)
 .omc/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
