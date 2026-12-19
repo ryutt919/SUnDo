@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/cloud_sync_repository.dart';
 import '../data/repositories/journal_repository.dart';
 import '../data/repositories/routine_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -10,13 +11,18 @@ import '../domain/use_cases/routine_analyzer.dart';
 import '../domain/use_cases/stats_use_case.dart';
 import '../ui/core/app_theme.dart';
 import '../ui/core/habit_timer_manager.dart';
+import '../ui/features/desktop/mini_panel.dart';
 import '../ui/features/shell/app_shell.dart';
 import 'app_dependencies.dart';
 import 'app_sync.dart';
+import 'desktop_window.dart';
 
 class RoutiningApp extends StatefulWidget {
-  const RoutiningApp({super.key, required this.deps});
+  const RoutiningApp({super.key, required this.deps, this.desktop});
   final AppDependencies deps;
+
+  /// PC(Windows)에서만 있다. 있으면 미니 창과 전체 앱을 오간다.
+  final DesktopWindow? desktop;
 
   @override
   State<RoutiningApp> createState() => _RoutiningAppState();
@@ -60,6 +66,7 @@ class _RoutiningAppState extends State<RoutiningApp> with WidgetsBindingObserver
         Provider<StatsUseCase>.value(value: d.stats),
         Provider<PhotoService>.value(value: d.photos),
         ChangeNotifierProvider<HabitTimerManager>.value(value: d.timers),
+        ChangeNotifierProvider<CloudSyncRepository>.value(value: d.cloud),
       ],
       child: Consumer<SettingsRepository>(
         builder: (_, settings, _) => MaterialApp(
@@ -72,7 +79,19 @@ class _RoutiningAppState extends State<RoutiningApp> with WidgetsBindingObserver
             'dark' => ThemeMode.dark,
             _ => ThemeMode.system,
           },
-          home: AppShell(deps: d),
+          home: switch (widget.desktop) {
+            null => AppShell(deps: d),
+            final desk => ListenableBuilder(
+                listenable: desk,
+                builder: (_, _) => desk.compact
+                    ? MiniPanel(
+                        pinned: desk.pinned,
+                        onTogglePin: desk.togglePin,
+                        onOpenFull: () => desk.setCompact(false),
+                      )
+                    : AppShell(deps: d),
+              ),
+          },
         ),
       ),
     );

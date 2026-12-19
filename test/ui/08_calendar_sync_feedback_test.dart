@@ -10,6 +10,8 @@ import 'package:my_routine/ui/features/habit_form/views/add_menu_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_routine/data/repositories/backup_repository.dart';
 import 'package:my_routine/data/repositories/calendar_repository.dart';
+import 'package:my_routine/data/repositories/cloud_sync_repository.dart';
+import 'package:my_routine/data/services/cloud_backend.dart';
 import 'package:my_routine/data/repositories/journal_repository.dart';
 import 'package:my_routine/data/repositories/routine_repository.dart';
 import 'package:my_routine/data/repositories/settings_repository.dart';
@@ -64,6 +66,16 @@ class _Routine extends ChangeNotifier implements RoutineRepository {
 }
 
 class _Backup implements BackupRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// 로그인하지 않은 동기화 서버. 설정 화면의 "기기 간 동기화" 섹션을 그리는 데만 쓴다.
+class _SignedOut implements CloudBackend {
+  @override
+  String? get email => null;
+  @override
+  Stream<void> get authChanges => const Stream.empty();
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -129,9 +141,14 @@ void main() {
       widgets: HomeWidgetService(),
       calendar: calendar,
     );
+    SharedPreferences.setMockInitialValues({});
+    final cloud = CloudSyncRepository(await StorageService.create(), _SignedOut(), onRemoteApplied: () async {});
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: vm,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: vm),
+          ChangeNotifierProvider.value(value: cloud),
+        ],
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );

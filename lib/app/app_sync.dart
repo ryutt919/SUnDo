@@ -20,10 +20,12 @@ class AppSync {
     _deps.calendar.addListener(_scheduleOnCalendarSettings);
     // 캘린더에 새로 생긴 일정은 앱이 알 수 없으므로, 앱이 켜져 있는 동안 주기적으로 가져온다.
     _calendarPoll = Timer.periodic(const Duration(minutes: 10), (_) => _deps.calendar.sync());
+    _deps.cloud.start();
     syncNow();
   }
 
   void dispose() {
+    _deps.cloud.dispose();
     _debounce?.cancel();
     _calendarPoll?.cancel();
     _deps.routine.removeListener(_schedule);
@@ -57,6 +59,8 @@ class AppSync {
   }
 
   Future<void> _run() async {
+    // 다른 기기와 먼저 맞춘다. 받은 값이 있으면 저장소가 다시 읽히고 이 동기화가 한 번 더 예약된다.
+    await _deps.cloud.sync();
     try {
       await _deps.widgets.push(_deps.widgetSnapshot.build());
     } on Exception catch (e) {

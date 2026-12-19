@@ -1,4 +1,8 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/cloud_sync_repository.dart';
+import '../data/services/cloud_backend.dart';
 import '../data/repositories/calendar_repository.dart';
 import '../data/services/calendar_service.dart';
 import '../data/repositories/journal_repository.dart';
@@ -34,6 +38,7 @@ class AppDependencies {
     required this.photos,
     required this.timers,
     required this.calendar,
+    required this.cloud,
   });
 
   final StorageService storage;
@@ -51,6 +56,7 @@ class AppDependencies {
   final PhotoService photos;
   final HabitTimerManager timers;
   final CalendarRepository calendar;
+  final CloudSyncRepository cloud;
 
   static Future<AppDependencies> create() async {
     final storage = await StorageService.create();
@@ -65,7 +71,14 @@ class AppDependencies {
 
     await Future.wait([routine.load(), journal.load(), settings.load(), calendar.load(), notifications.init()]);
 
-    return AppDependencies._(
+    late final AppDependencies deps;
+    final cloud = CloudSyncRepository(
+      storage,
+      SupabaseBackend(Supabase.instance.client, await CloudSyncRepository.deviceId(storage)),
+      onRemoteApplied: () => deps.reloadFromDisk(),
+    );
+
+    return deps = AppDependencies._(
       storage: storage,
       routine: routine,
       journal: journal,
@@ -81,6 +94,7 @@ class AppDependencies {
       photos: photos,
       timers: HabitTimerManager(routine),
       calendar: calendar,
+      cloud: cloud,
     );
   }
 

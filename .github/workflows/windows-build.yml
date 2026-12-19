@@ -1,0 +1,27 @@
+name: Windows build
+
+# PC용 미니 창과 트레이 앱이 Windows에서 컴파일되는지 확인하고 실행 파일을 올린다.
+# 비공개 저장소는 Windows 분을 2배로 쓰므로 이 작업 브랜치에 push할 때와 수동 실행할 때만 돈다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-widget]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos lib test
+      - run: flutter test
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routining-windows
+          path: build/windows/x64/runner/Release/

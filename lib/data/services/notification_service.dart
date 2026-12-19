@@ -21,6 +21,8 @@ class NotificationService {
   );
 
   Future<void> init() async {
+    // PC(Windows)에서는 알람을 쓰지 않는다. 초기화하지 않으면 예약도 건너뛴다.
+    if (defaultTargetPlatform != TargetPlatform.android) return;
     tz_data.initializeTimeZones();
     final zone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(zone.identifier));

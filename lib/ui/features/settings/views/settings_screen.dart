@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/calendar_repository.dart';
+import '../../../../data/services/home_widget_service.dart';
 import '../../../core/widgets.dart';
 import '../../home/views/modes_sheet.dart';
 import '../view_models/settings_view_model.dart';
+import 'cloud_sync_section.dart';
 
 /// 시각을 고르는 알람 설정 줄. 값이 비어 있으면 꺼진 상태다.
 class _AlarmTile extends StatelessWidget {
@@ -74,6 +76,8 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showModesSheet(context),
                 ),
+                // 알람, 홈 화면 위젯, 기기 캘린더는 안드로이드에서만 쓴다
+                if (HomeWidgetService.supported) ...[
                 const SectionTitle('알림과 위젯'),
                 ListTile(
                   title: const Text('루틴 알람'),
@@ -159,6 +163,8 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ],
+                ],
+                const CloudSyncSection(),
                 const SectionTitle('데이터'),
                 ListTile(
                   title: const Text('백업 내보내기'),
