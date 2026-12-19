@@ -35,6 +35,15 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- 가입 확인 메일의 링크가 앱을 열고, supabase_flutter(app_links)가 로그인을 마친다.
+                 Flutter 자체 딥링크는 쓰지 않으므로 꺼서 app_links가 링크를 받게 한다 -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.sundo.myroutine" android:host="login-callback" />
+            </intent-filter>
         </activity>
 
         <!-- 홈 화면 위젯: 오늘의 루틴 (칸을 누르면 앱을 열지 않고 체크) -->

@@ -211,7 +211,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('데이터는 이 기기에만 저장돼요. 서버로 전송되지 않아요.',
+                  child: Text('데이터는 이 기기에 저장돼요. 기기 간 동기화에 로그인했을 때만 서버에 올라가요.',
                       style: TextStyle(fontSize: 12, color: cs.outline)),
                 ),
               ],

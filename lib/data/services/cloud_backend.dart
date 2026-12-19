@@ -8,6 +8,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const cloudUrl = 'https://nbthgndvctlgmzrblkzs.supabase.co';
 const cloudKey = 'sb_publishable_yYOOWhwnh2zEGXTu5eLmNA_2kKe-D1x';
 
+/// 가입 확인 메일의 링크가 돌아올 주소. Android 매니페스트에 등록돼 있고,
+/// Supabase 인증 설정의 Redirect URLs에도 있어야 한다(없으면 Site URL로 간다).
+const authRedirectUrl = 'com.sundo.myroutine://login-callback';
+
 /// 서버에 저장된 키 하나의 값. [value]가 null이면 그 키를 지운 상태다.
 class RemoteEntry {
   const RemoteEntry(this.value, this.updatedAt);
@@ -55,7 +59,13 @@ class SupabaseBackend implements CloudBackend {
 
   @override
   Future<bool> signUp(String email, String password) async =>
-      (await _client.auth.signUp(email: email, password: password)).session != null;
+      (await _client.auth.signUp(
+        email: email,
+        password: password,
+        // Android만 링크로 앱이 열린다. 다른 기기에서는 링크를 누르면 인증만 되고, 앱에서 로그인하면 된다.
+        emailRedirectTo: defaultTargetPlatform == TargetPlatform.android ? authRedirectUrl : null,
+      )).session !=
+      null;
 
   @override
   Future<void> signOut() => _client.auth.signOut();
@@ -63,9 +73,7 @@ class SupabaseBackend implements CloudBackend {
   @override
   Future<Map<String, RemoteEntry>> fetchAll() async {
     final rows = await _client.from('kv').select('key, value, updated_at');
-    return {
-      for (final r in rows) r['key'] as String: RemoteEntry(r['value'] as String?, r['updated_at'] as String),
-    };
+    return {for (final r in rows) r['key'] as String: RemoteEntry(r['value'] as String?, r['updated_at'] as String)};
   }
 
   @override
