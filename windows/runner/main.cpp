@@ -5,12 +5,27 @@
 #include "flutter_window.h"
 #include "utils.h"
 
+// "루티닝". 소스 인코딩과 상관없게 유니코드 코드로 적는다.
+constexpr wchar_t kTitle[] = L"\uB8E8\uD2F0\uB2DD";
+
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
     CreateAndAttachConsole();
+  }
+
+  // 한 번만 실행한다. 이미 떠 있으면(시작 시 실행 + 바로가기 등) 그 창의 전체 앱을 연다.
+  HANDLE single = ::CreateMutex(nullptr, FALSE, L"Local\\Routining.SingleInstance");
+  if (single && ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    HWND existing = ::FindWindow(L"FLUTTER_RUNNER_WIN32_WINDOW", kTitle);
+    if (existing) {
+      ::AllowSetForegroundWindow(ASFW_ANY);
+      ::PostMessage(existing, kMsgShowFull, 0, 0);
+    }
+    ::CloseHandle(single);
+    return EXIT_SUCCESS;
   }
 
   // Initialize COM, so that it is available for use in the library and/or
@@ -27,7 +42,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"my_routine", origin, size)) {
+  if (!window.Create(kTitle, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

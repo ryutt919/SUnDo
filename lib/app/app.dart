@@ -82,15 +82,9 @@ class _RoutiningAppState extends State<RoutiningApp> with WidgetsBindingObserver
           home: switch (widget.desktop) {
             null => AppShell(deps: d),
             final desk => ListenableBuilder(
-                listenable: desk,
-                builder: (_, _) => desk.compact
-                    ? MiniPanel(
-                        pinned: desk.pinned,
-                        onTogglePin: desk.togglePin,
-                        onOpenFull: () => desk.setCompact(false),
-                      )
-                    : AppShell(deps: d),
-              ),
+              listenable: desk,
+              builder: (_, _) => desk.isFull ? AppShell(deps: d) : MiniPanel(desk: desk),
+            ),
           },
         ),
       ),

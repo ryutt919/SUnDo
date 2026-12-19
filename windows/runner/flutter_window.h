@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "desktop_widget.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -28,6 +29,9 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  // PC 위젯 창 제어(모드, 바탕화면 고정, 단축키, 효율 모드).
+  std::unique_ptr<DesktopWidget> desktop_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
