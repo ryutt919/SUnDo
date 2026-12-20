@@ -27,7 +27,7 @@ class CloudSyncRepository extends ChangeNotifier {
   /// 기기 사이에 맞출 키. 알람, 캘린더 연결, 위젯 데이터는 기기마다 다르므로 뺀다.
   static const keys = [
     'habits', 'modes', 'activeMode', 'modeFrom', 'modeDeleted', 'logs', 'rest',
-    'todos', 'memos', 'goals', 'reviews',
+    'todos', 'memos', 'goals', 'reviews', 'dayStart',
   ];
   static const _metaKey = 'cloudSync';
   static const deviceKey = 'cloudDevice';

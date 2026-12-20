@@ -1,5 +1,7 @@
+import '../../data/repositories/journal_repository.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../models/date_key.dart';
+import '../models/journal_models.dart';
 import 'routine_analyzer.dart';
 
 class AlarmSpec {
@@ -10,10 +12,17 @@ class AlarmSpec {
   final DateTime at;
 }
 
-/// 앞으로 며칠 동안 울려야 할 루틴 알람 목록을 만든다.
+/// 앞으로 며칠 동안 울려야 할 루틴과 투두 알람 목록을 만든다.
 /// 반복 규칙(요일, N일마다 등)을 지켜서, 해야 하는 날에만 알람을 만든다.
 class AlarmPlanUseCase {
-  AlarmPlanUseCase(this._routine, this._analyzer);
+  AlarmPlanUseCase(this._routine, this._analyzer, {JournalRepository? journal, bool Function(String todoId)? isCalendarTodo})
+      : _journal = journal,
+        _isCalendarTodo = isCalendarTodo;
+
+  final JournalRepository? _journal;
+
+  /// 캘린더와 연결된 투두는 일정에 적힌 달력 날짜 그대로 울린다.
+  final bool Function(String todoId)? _isCalendarTodo;
 
   final RoutineRepository _routine;
   final RoutineAnalyzer _analyzer;
@@ -22,9 +31,9 @@ class AlarmPlanUseCase {
   static const maxAlarms = 400;
 
   /// [morning], [evening]은 'HH:mm' (빈 문자열이면 끔). 쉬는 날에는 울리지 않는다.
-  List<AlarmSpec> build({DateTime? now, String morning = '', String evening = ''}) {
+  List<AlarmSpec> build({DateTime? now, String morning = '', String evening = '', bool todos = true}) {
     final n = now ?? DateTime.now();
-    final startKey = dateKey(n);
+    final startKey = dateKey(logicalNow(n));
     final out = <AlarmSpec>[];
     for (var i = 0; i < horizonDays; i++) {
       final key = addDaysKey(startKey, i);
@@ -50,8 +59,7 @@ class AlarmPlanUseCase {
         final key = addDaysKey(startKey, i);
         if (_routine.isRest(key) || !_analyzer.isDue(h, key)) continue;
         if (_routine.isDone(h.id, key)) continue;
-        final d = parseDateKey(key);
-        final at = DateTime(d.year, d.month, d.day, hour, minute);
+        final at = timeOnDay(key, hour, minute);
         if (!at.isAfter(n)) continue;
         out.add(AlarmSpec(
           id: _stableId(h.id, key),
@@ -59,6 +67,20 @@ class AlarmPlanUseCase {
           body: h.context.isNotEmpty ? h.context : '지금 할 시간이에요',
           at: at,
         ));
+      }
+    }
+    if (todos) {
+      final lastKey = addDaysKey(startKey, horizonDays - 1);
+      for (final t in _journal?.visibleTodos ?? const <Todo>[]) {
+        if (t.done || !t.hasTime || t.date.compareTo(lastKey) > 0) continue;
+        var at = _at(t.date, t.time);
+        if (at == null) continue;
+        if (_isCalendarTodo?.call(t.id) ?? false) {
+          final d = parseDateKey(t.date);
+          at = DateTime(d.year, d.month, d.day, at.hour, at.minute);
+        }
+        if (!at.isAfter(n)) continue;
+        out.add(AlarmSpec(id: _stableId('todo-${t.id}', t.date), title: t.text, body: '${t.time} 투두', at: at));
       }
     }
     out.sort((a, b) => a.at.compareTo(b.at));
@@ -72,8 +94,7 @@ class AlarmPlanUseCase {
     final h = int.tryParse(p[0]);
     final m = int.tryParse(p[1]);
     if (h == null || m == null) return null;
-    final d = parseDateKey(key);
-    return DateTime(d.year, d.month, d.day, h, m);
+    return timeOnDay(key, h, m);
   }
 
   static int _stableId(String habitId, String date) {

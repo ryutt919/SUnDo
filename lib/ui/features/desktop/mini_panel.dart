@@ -8,6 +8,7 @@ import '../../../app/desktop_window.dart';
 import '../../../data/repositories/cloud_sync_repository.dart';
 import '../../../data/repositories/journal_repository.dart';
 import '../../../data/repositories/routine_repository.dart';
+import '../../../domain/models/date_key.dart';
 import '../../../domain/use_cases/routine_analyzer.dart';
 import '../../../domain/use_cases/widget_snapshot_use_case.dart';
 import '../../core/app_theme.dart';
@@ -19,7 +20,7 @@ const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
 ///  - 머리 부분을 끌면 창이 옮겨지고, 오른쪽 아래 손잡이로 크기를 바꾼다.
 ///  - 오른쪽 클릭이나 ⋮ 버튼으로 메뉴(바탕화면 고정, 시작 시 실행, 전체 앱, 숨기기, 종료)를 연다.
 ///  - 아래 입력칸에서 오늘 투두를 바로 추가한다.
-/// 게임 등에 부담이 없게, 애니메이션이나 주기적인 다시 그리기를 두지 않는다(자정에 한 번만 다시 그린다).
+/// 게임 등에 부담이 없게, 애니메이션이나 주기적인 다시 그리기를 두지 않는다(날짜가 넘어갈 때 한 번만 다시 그린다).
 class MiniPanel extends StatefulWidget {
   const MiniPanel({super.key, required this.desk});
 
@@ -31,6 +32,7 @@ class MiniPanel extends StatefulWidget {
 
 class _MiniPanelState extends State<MiniPanel> {
   Timer? _midnight;
+  int _scheduledStart = 0;
   final _input = TextEditingController();
 
   @override
@@ -39,11 +41,12 @@ class _MiniPanelState extends State<MiniPanel> {
     _scheduleMidnight();
   }
 
-  /// 켜 둔 채 자정을 넘기면 오늘 목록이 바뀌어야 하므로, 자정에만 한 번 다시 그린다.
+  /// 켜 둔 채 하루 시작 시각을 넘기면 오늘 목록이 바뀌어야 하므로, 그때만 한 번 다시 그린다.
   void _scheduleMidnight() {
+    _midnight?.cancel();
+    _scheduledStart = dayStartMinutes;
     final now = DateTime.now();
-    final next = DateTime(now.year, now.month, now.day + 1);
-    _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
+    _midnight = Timer(nextDayStart(now).difference(now) + const Duration(seconds: 1), () {
       if (!mounted) return;
       setState(() {});
       _scheduleMidnight();
@@ -107,7 +110,8 @@ class _MiniPanelState extends State<MiniPanel> {
     final light = TrafficLight.values.byName(snap['light'] as String);
     final today = snap['date'] as String;
     final pct = (snap['pct'] as num).toInt();
-    final now = DateTime.now();
+    if (_scheduledStart != dayStartMinutes) _scheduleMidnight();
+    final now = logicalNow();
     final hint = Theme.of(context).hintColor;
     final sync = cloud.signedIn ? (cloud.lastError == null ? '동기화됨' : '동기화 실패') : '동기화 꺼짐';
 
@@ -202,6 +206,8 @@ class _MiniPanelState extends State<MiniPanel> {
                         child: TextField(
                           controller: _input,
                           onTap: desk.activate,
+                          // 기본 동작은 Enter에서 포커스를 푼다. 비워 두어 다음 투두를 이어서 쓰게 한다.
+                          onEditingComplete: () {},
                           onSubmitted: (_) => _addTodo(journal, today),
                           textInputAction: TextInputAction.done,
                           decoration: const InputDecoration(

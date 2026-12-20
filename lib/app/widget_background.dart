@@ -4,11 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/repositories/cloud_sync_repository.dart';
+import '../data/repositories/calendar_repository.dart';
 import '../data/repositories/journal_repository.dart';
 import '../data/repositories/routine_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/services/cloud_backend.dart';
 import '../data/services/home_widget_service.dart';
+import '../data/services/calendar_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/storage_service.dart';
 import '../domain/models/date_key.dart';
@@ -28,7 +30,9 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
   final storage = await StorageService.create();
   final routine = RoutineRepository(storage);
   final journal = JournalRepository(storage);
-  await Future.wait([routine.load(), journal.load()]);
+  // 하루 시작 시각을 먼저 읽어야 "오늘"이 앱과 같아진다.
+  final settings = SettingsRepository(storage);
+  await Future.wait([routine.load(), journal.load(), settings.load()]);
 
   switch (uri.host) {
     case 'toggletodo': // URI 호스트는 소문자로 정규화되므로 소문자로 쓴다
@@ -60,19 +64,20 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
 
   final analyzer = RoutineAnalyzer(routine);
   if (uri.host != 'refresh') {
-    await _syncToCloud(storage, () async => Future.wait([routine.load(), journal.load()]));
+    await _syncToCloud(storage, () async => Future.wait([routine.load(), journal.load(), settings.load()]));
   }
   await HomeWidgetService().push(WidgetSnapshotUseCase(routine, analyzer, journal: journal).build());
 
   // 위젯에서 체크한 루틴의 알람을 취소하고, 앱을 오래 열지 않아도 알람 예약이 이어지게 다시 만든다.
   try {
-    final settings = SettingsRepository(storage);
-    await settings.load();
+    final calendar = CalendarRepository(storage, CalendarService(), journal);
+    await calendar.load();
     final s = settings.settings;
     final notifications = NotificationService();
     await notifications.init();
     await notifications.replaceAll(
-      AlarmPlanUseCase(routine, analyzer).build(morning: s.morningAlarm, evening: s.eveningAlarm),
+      AlarmPlanUseCase(routine, analyzer, journal: journal, isCalendarTodo: calendar.isLinked)
+          .build(morning: s.morningAlarm, evening: s.eveningAlarm, todos: s.todoAlarm),
     );
   } on Exception catch (e) {
     debugPrint('위젯 콜백에서 알람 재예약 실패: $e');

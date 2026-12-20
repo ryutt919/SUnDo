@@ -87,6 +87,7 @@ flutter build apk --release
 
 - 빌드 결과는 `build/app/outputs/flutter-apk/app-release.apk`이며 Releases에도 올려 둠.
 - Windows: `flutter run -d windows`, `flutter build windows --release`. 한글이 들어간 경로에서는 MSBuild가 실패하므로 영문 경로에서 빌드함. Releases의 `Routining-<버전>-windows-x64.zip`을 풀고 `my_routine.exe`를 실행하면 미니 창과 트레이로 뜸.
+- 설정에서 하루 시작 시각(00:00〜12:00)을 정하고, 투두 시각 알림을 켜고 끔. PC 알림은 루티닝이 켜져 있을 때 울림.
 - 위젯은 설정 탭의 "홈 화면 위젯 추가"나 홈 화면 길게 누르기로 추가함.
 - `SUnDo-web/`은 이전에 만든 PWA 프로토타입으로, 위젯을 만들 수 없어 Flutter로 옮김.
 

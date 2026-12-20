@@ -472,7 +472,7 @@ class _MonthPickerDialogState extends State<_MonthPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = logicalNow();
     return AlertDialog(
       title: Row(children: [
         IconButton(

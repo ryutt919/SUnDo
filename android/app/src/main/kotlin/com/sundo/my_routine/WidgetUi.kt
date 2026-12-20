@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import es.antonborri.home_widget.HomeWidgetPlugin
 import java.util.Calendar
 
 /** 두 위젯이 함께 쓰는 보조 함수. */
@@ -51,17 +52,18 @@ object WidgetUi {
     const val ACTION_MIDNIGHT = "com.sundo.my_routine.ACTION_MIDNIGHT_REFRESH"
 
     /**
-     * 다음 자정 직후에 위젯 데이터를 새로 만들게 예약한다.
+     * 다음 하루 시작 시각(기본 자정) 직후에 위젯 데이터를 새로 만들게 예약한다.
      * DATE_CHANGED 같은 암시적 방송은 Android 8 이상에서 매니페스트로 못 받을 수 있어서 직접 예약한다.
      */
     fun scheduleMidnightRefresh(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val dayStart = WidgetSnapshot.parse(HomeWidgetPlugin.getData(context).getString("snapshot", null))?.dayStart ?: 0
         val at = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
+            set(Calendar.HOUR_OF_DAY, dayStart / 60)
+            set(Calendar.MINUTE, dayStart % 60)
             set(Calendar.SECOND, 5)
             set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }.timeInMillis
         val intent = Intent(context, TodayWidgetProvider::class.java).setAction(ACTION_MIDNIGHT)
         val pending = PendingIntent.getBroadcast(

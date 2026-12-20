@@ -56,6 +56,10 @@ class SettingsViewModel extends RepoViewModel {
   Future<void> setEveningAlarm(String hhmm) =>
       _settings.update(settings.copyWith(eveningAlarm: hhmm));
 
+  Future<void> setTodoAlarm(bool v) => _settings.update(settings.copyWith(todoAlarm: v));
+
+  Future<void> setDayStart(String hhmm) => _settings.update(settings.copyWith(dayStart: hhmm));
+
   Future<bool> requestNotifications() async {
     final ok = await _notifications.requestPermission();
     await refreshNotificationState();

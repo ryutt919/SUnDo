@@ -78,6 +78,7 @@ class WidgetSnapshotUseCase {
     return {
       'month': month,
       'date': today,
+      'dayStart': dayStartMinutes,
       'pct': pct,
       'done': st.done,
       'due': st.due,

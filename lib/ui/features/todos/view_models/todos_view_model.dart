@@ -9,7 +9,7 @@ class TodosViewModel extends RepoViewModel {
 
   final JournalRepository _journal;
 
-  String get today => dateKey(DateTime.now());
+  String get today => todayKey();
 
   /// 투두 탭에는 오늘과 오늘 이후의 투두만 보인다. 지난 날짜의 투두는 자동으로 안 보이지만
   /// 지워진 것이 아니라서 통계에는 남는다. "완료 숨기기"로 감춘 투두도 마찬가지다.

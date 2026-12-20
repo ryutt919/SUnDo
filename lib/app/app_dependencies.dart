@@ -88,7 +88,7 @@ class AppDependencies {
       analyzer: analyzer,
       stats: StatsUseCase(routine, analyzer),
       widgetSnapshot: WidgetSnapshotUseCase(routine, analyzer, journal: journal),
-      alarmPlan: AlarmPlanUseCase(routine, analyzer),
+      alarmPlan: AlarmPlanUseCase(routine, analyzer, journal: journal, isCalendarTodo: calendar.isLinked),
       notifications: notifications,
       widgets: HomeWidgetService(),
       photos: photos,

@@ -81,6 +81,14 @@ void main() {
     expect(journal.todos.map((t) => t.text), contains('우유 사기'));
     expect(journal.todos.firstWhere((t) => t.text == '우유 사기').date, _today);
 
+    // Enter 뒤에도 포커스가 남아, 다시 누르지 않고 다음 투두를 이어서 쓴다.
+    expect(tester.state<EditableTextState>(find.byType(EditableText)).widget.focusNode.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    tester.testTextInput.enterText('빵 사기');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(journal.todos.map((t) => t.text), contains('빵 사기'));
+
     // 고정 버튼과 전체 앱 버튼은 네이티브에 그대로 전한다.
     await tester.tap(find.byTooltip('항상 모든 창 아래에 두기: 켜짐'));
     await tester.tap(find.byTooltip('전체 앱 열기'));

@@ -257,6 +257,8 @@ class AppSettings {
     this.sortByTime = false,
     this.morningAlarm = '',
     this.eveningAlarm = '',
+    this.todoAlarm = true,
+    this.dayStart = '',
   });
   final String theme; // auto | light | dark
   final bool doneToBottom;
@@ -264,6 +266,8 @@ class AppSettings {
   final bool sortByTime; // 홈 목록을 시각 순서로 보기
   final String morningAlarm; // 'HH:mm', 빈 문자열이면 끔
   final String eveningAlarm;
+  final bool todoAlarm; // 시각이 있는 투두를 그 시각에 알린다
+  final String dayStart; // 하루가 시작하는 'HH:mm', 빈 문자열이면 자정
 
   AppSettings copyWith({
     String? theme,
@@ -272,6 +276,8 @@ class AppSettings {
     bool? sortByTime,
     String? morningAlarm,
     String? eveningAlarm,
+    bool? todoAlarm,
+    String? dayStart,
   }) =>
       AppSettings(
         theme: theme ?? this.theme,
@@ -280,6 +286,8 @@ class AppSettings {
         sortByTime: sortByTime ?? this.sortByTime,
         morningAlarm: morningAlarm ?? this.morningAlarm,
         eveningAlarm: eveningAlarm ?? this.eveningAlarm,
+        todoAlarm: todoAlarm ?? this.todoAlarm,
+        dayStart: dayStart ?? this.dayStart,
       );
 
   Map<String, dynamic> toJson() => {
@@ -289,6 +297,8 @@ class AppSettings {
         'sortByTime': sortByTime,
         'morningAlarm': morningAlarm,
         'eveningAlarm': eveningAlarm,
+        'todoAlarm': todoAlarm,
+        'dayStart': dayStart,
       };
   factory AppSettings.fromJson(Map<String, dynamic>? j) => j == null
       ? const AppSettings()
@@ -299,5 +309,7 @@ class AppSettings {
           sortByTime: (j['sortByTime'] as bool?) ?? false,
           morningAlarm: (j['morningAlarm'] as String?) ?? '',
           eveningAlarm: (j['eveningAlarm'] as String?) ?? '',
+          todoAlarm: (j['todoAlarm'] as bool?) ?? true,
+          dayStart: (j['dayStart'] as String?) ?? '',
         );
 }

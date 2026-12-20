@@ -4,7 +4,7 @@ import android.util.Log
 import org.json.JSONException
 import org.json.JSONObject
 import java.text.SimpleDateFormat
-import java.util.Date
+import java.util.Calendar
 import java.util.Locale
 
 data class WidgetRow(
@@ -37,9 +37,10 @@ data class WidgetSnapshot(
     val todos: List<WidgetRow> = emptyList(),
     val todoDone: Int = 0,
     val todoTotal: Int = 0,
+    val dayStart: Int = 0,
 ) {
     /** 저장된 데이터가 오늘 것이 아니면 true (자정이 지났는데 아직 새로 만들지 못한 경우). */
-    val isStale: Boolean get() = date != todayString()
+    val isStale: Boolean get() = date != todayString(dayStart)
 
     /** 목록형 위젯 종류(KIND_ROUTINE 또는 KIND_TODO)에 맞는 행 전체. */
     fun rowsFor(kind: String): List<WidgetRow> = if (kind == KIND_TODO) todos else rows
@@ -49,7 +50,11 @@ data class WidgetSnapshot(
         const val KIND_ROUTINE = "routine"
         const val KIND_TODO = "todo"
 
-        fun todayString(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        /** 하루 시작 시각(자정부터 분) 전까지는 전날로 친다. */
+        fun todayString(dayStart: Int): String {
+            val now = Calendar.getInstance().apply { add(Calendar.MINUTE, -dayStart) }
+            return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now.time)
+        }
 
         fun parse(json: String?): WidgetSnapshot? {
             if (json.isNullOrEmpty()) return null
@@ -71,6 +76,7 @@ data class WidgetSnapshot(
                     todos = if (todos == null) emptyList() else (0 until todos.length()).map { row(todos.getJSONObject(it)) },
                     todoDone = o.optInt("todoDone", 0),
                     todoTotal = o.optInt("todoTotal", 0),
+                    dayStart = o.optInt("dayStart", 0),
                     date = o.getString("date"),
                     pct = o.getInt("pct"),
                     done = o.getInt("done"),

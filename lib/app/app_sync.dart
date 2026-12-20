@@ -74,7 +74,7 @@ class AppSync {
     try {
       final s = _deps.settings.settings;
       await _deps.notifications.replaceAll(
-        _deps.alarmPlan.build(morning: s.morningAlarm, evening: s.eveningAlarm),
+        _deps.alarmPlan.build(morning: s.morningAlarm, evening: s.eveningAlarm, todos: s.todoAlarm),
       );
     } on Exception catch (e) {
       debugPrint('알람 예약 실패: $e');

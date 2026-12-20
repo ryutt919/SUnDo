@@ -54,7 +54,7 @@ class StatsViewModel extends RepoViewModel {
         _journal = journal,
         _analyzer = analyzer,
         _stats = stats,
-        calendarMonth = DateTime(DateTime.now().year, DateTime.now().month),
+        calendarMonth = DateTime(logicalNow().year, logicalNow().month),
         super([routine, journal]);
 
   final RoutineRepository _routine;

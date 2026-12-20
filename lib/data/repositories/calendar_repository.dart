@@ -76,6 +76,7 @@ class CalendarRepository extends ChangeNotifier {
   CalendarSyncResult? get lastResult => _lastResult;
   DateTime? get lastSuccessAt => _lastSuccessAt;
   bool get isSyncing => _isSyncing;
+  bool isLinked(String todoId) => _links.containsKey(todoId);
   bool isTodoScheduleReadOnly(String todoId) {
     final link = _links[todoId];
     return _enabled &&

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../data/services/home_widget_service.dart';
+import '../../../../domain/models/date_key.dart';
 import '../../../core/widgets.dart';
 import '../../home/views/modes_sheet.dart';
 import '../view_models/settings_view_model.dart';
@@ -32,6 +34,17 @@ class _AlarmTile extends StatelessWidget {
       },
     );
   }
+}
+
+Future<void> _pickDayStart(BuildContext context, SettingsViewModel vm) async {
+  final minutes = parseDayStart(vm.settings.dayStart);
+  final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60));
+  if (t == null) return;
+  if (t.hour * 60 + t.minute > 12 * 60) {
+    if (context.mounted) showToast(context, '하루 시작 시각은 00:00부터 12:00 사이로 골라 주세요');
+    return;
+  }
+  await vm.setDayStart('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
 }
 
 class SettingsScreen extends StatelessWidget {
@@ -71,14 +84,22 @@ class SettingsScreen extends StatelessWidget {
                   onChanged: vm.setDoneToBottom,
                 ),
                 ListTile(
+                  title: const Text('하루 시작 시각'),
+                  subtitle: Text('${vm.settings.dayStart.isEmpty ? '00:00' : vm.settings.dayStart}에 오늘의 루틴이 새로 시작돼요. 낮 12시까지 고를 수 있어요'),
+                  trailing: const Icon(Icons.restart_alt),
+                  onTap: () => _pickDayStart(context, vm),
+                ),
+                ListTile(
                   title: const Text('루틴 모드'),
                   subtitle: Text('${vm.modeCount}개. 홈 상단에서도 바로 바꿀 수 있어요'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showModesSheet(context),
                 ),
-                // 알람, 홈 화면 위젯, 기기 캘린더는 안드로이드에서만 쓴다
-                if (HomeWidgetService.supported) ...[
-                const SectionTitle('알림과 위젯'),
+                // 알람은 안드로이드와 PC에서, 홈 화면 위젯과 기기 캘린더는 안드로이드에서만 쓴다
+                if (HomeWidgetService.supported || defaultTargetPlatform == TargetPlatform.windows) ...[
+                SectionTitle(HomeWidgetService.supported ? '알림과 위젯' : '알림'),
+                if (!HomeWidgetService.supported)
+                  const ListTile(subtitle: Text('PC 알림은 루티닝이 켜져 있을 때(트레이 포함) 울려요')),
                 ListTile(
                   title: const Text('루틴 알람'),
                   subtitle: Text(vm.notificationsOn ? '알림이 켜져 있어요' : '알림 권한이 꺼져 있어요'),
@@ -92,6 +113,12 @@ class SettingsScreen extends StatelessWidget {
                           child: const Text('허용하기'),
                         ),
                 ),
+                SwitchListTile(
+                  title: const Text('투두 시각 알림'),
+                  subtitle: const Text('시각을 정한 투두를 그 시각에 알려 줘요'),
+                  value: vm.settings.todoAlarm,
+                  onChanged: vm.setTodoAlarm,
+                ),
                 _AlarmTile(
                   title: '아침 알람',
                   subtitle: '오늘의 루틴을 알려 줘요',
@@ -104,6 +131,8 @@ class SettingsScreen extends StatelessWidget {
                   value: vm.settings.eveningAlarm,
                   onChanged: vm.setEveningAlarm,
                 ),
+                ],
+                if (HomeWidgetService.supported) ...[
                 ListTile(
                   title: const Text('홈 화면 위젯 추가'),
                   subtitle: const Text('오늘의 루틴과 투두(체크 가능), 주간, 월간 신호등 위젯이 있어요'),

@@ -85,6 +85,7 @@ class HomeViewModel extends RepoViewModel {
         _settings = settings,
         _analyzer = analyzer,
         selectedDate = analyzer.today,
+        _lastToday = analyzer.today,
         super([routine, journal, settings]);
 
   final RoutineRepository _routine;
@@ -93,10 +94,22 @@ class HomeViewModel extends RepoViewModel {
   final RoutineAnalyzer _analyzer;
 
   String selectedDate;
+  String _lastToday;
   HomeTab tab = HomeTab.routine;
   HomeViewMode viewMode = HomeViewMode.day;
   HomeFilter filter = HomeFilter.all;
   bool editing = false;
+
+  /// 날짜가 넘어갔거나 하루 시작 시각이 바뀌면, 오늘을 보고 있던 화면은 새 오늘로 옮긴다.
+  @override
+  void notifyListeners() {
+    final t = today;
+    if (t != _lastToday) {
+      if (selectedDate == _lastToday) selectedDate = t;
+      _lastToday = t;
+    }
+    super.notifyListeners();
+  }
 
   // ---- 읽기 상태 ----
   String get today => _analyzer.today;
