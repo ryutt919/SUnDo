@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/time_wheel.dart';
 import '../../../../data/repositories/journal_repository.dart';
 import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../domain/models/date_key.dart';
@@ -81,7 +82,7 @@ class _TodoDialog extends StatelessWidget {
     final initial = parts == null
         ? TimeOfDay.now()
         : TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
-    final p = await showTimePicker(context: context, initialTime: initial);
+    final p = await pickTime(context, initial: initial);
     if (p != null) vm.setTime('${_two(p.hour)}:${_two(p.minute)}');
   }
 

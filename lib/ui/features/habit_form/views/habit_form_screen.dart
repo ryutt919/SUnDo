@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/time_wheel.dart';
 import '../../../../data/repositories/routine_repository.dart';
 import '../../../../domain/models/date_key.dart';
 import '../../../../domain/models/habit.dart';
@@ -259,7 +260,7 @@ class _TimeField extends StatelessWidget {
         final initial = parts.length == 2
             ? TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]))
             : TimeOfDay.now();
-        final t = await showTimePicker(context: context, initialTime: initial);
+        final t = await pickTime(context, initial: initial);
         if (t != null) onChanged('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
       },
       child: InputDecorator(

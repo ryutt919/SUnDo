@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/time_wheel.dart';
 import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../data/services/home_widget_service.dart';
 import '../../../../domain/models/date_key.dart';
@@ -29,7 +30,7 @@ class _AlarmTile extends StatelessWidget {
       onTap: () async {
         final p = value.split(':');
         final initial = p.length == 2 ? TimeOfDay(hour: int.parse(p[0]), minute: int.parse(p[1])) : TimeOfDay.now();
-        final t = await showTimePicker(context: context, initialTime: initial);
+        final t = await pickTime(context, initial: initial);
         if (t != null) await onChanged('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
       },
     );
@@ -38,7 +39,7 @@ class _AlarmTile extends StatelessWidget {
 
 Future<void> _pickDayStart(BuildContext context, SettingsViewModel vm) async {
   final minutes = parseDayStart(vm.settings.dayStart);
-  final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60));
+  final t = await pickTime(context, initial: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60), maxHour: 12);
   if (t == null) return;
   if (t.hour * 60 + t.minute > 12 * 60) {
     if (context.mounted) showToast(context, '하루 시작 시각은 00:00부터 12:00 사이로 골라 주세요');

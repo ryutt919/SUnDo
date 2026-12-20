@@ -58,7 +58,8 @@ void main() {
 
     await tester.tap(find.text(_addTime));
     await tester.pumpAndSettle();
-    await _confirmPicker(tester);
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
     expect(find.byTooltip('시간 지우기(종일)'), findsOneWidget);
 
     await tester.tap(find.text('추가'));
