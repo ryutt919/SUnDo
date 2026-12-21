@@ -1,6 +1,6 @@
 # 루티닝
 
-기본은 로그인 없이 기기 안에서만 동작하는 Android 루틴/투두 앱. 홈 화면 위젯에서 앱을 열지 않고 체크하고, 투두는 기기 캘린더와 연동함. v1.5.0부터 원하면 이메일로 로그인해 폰과 Windows PC(미니 창과 트레이)를 Supabase로 동기화함.
+기본은 로그인 없이 기기 안에서만 동작하는 루틴/투두 앱(Android, 아이폰, Windows, 맥). 홈 화면 위젯에서 앱을 열지 않고 체크하고, 투두는 기기 캘린더와 연동함. v1.5.0부터 원하면 이메일로 로그인해 폰과 Windows PC(미니 창과 트레이)를 Supabase로 동기화함.
 
 ## Motivation
 
@@ -90,6 +90,35 @@ flutter build apk --release
 - 설정에서 하루 시작 시각(00:00〜12:00)을 정하고, 투두 시각 알림을 켜고 끔. PC 알림은 루티닝이 켜져 있을 때 울림.
 - 위젯은 설정 탭의 "홈 화면 위젯 추가"나 홈 화면 길게 누르기로 추가함.
 - `SUnDo-web/`은 이전에 만든 PWA 프로토타입으로, 위젯을 만들 수 없어 Flutter로 옮김.
+
+## 아이폰과 맥
+
+v1.9.0부터 한 코드(루트의 `lib`)로 Android, Windows, 아이폰(`ios/`), 맥(`macos/`)을 모두 빌드함. 이전의 `SUnDo-ios` 사본은 없앴음(git 기록에는 남아 있음). 플랫폼 차이는 `defaultTargetPlatform`으로 나눔.
+
+| 기능 | Android | 아이폰 | Windows | 맥 |
+|---|---|---|---|---|
+| 동기화, 하루 시작 시각, 시간 휠 | O | O | O | O |
+| 알림(루틴, 투두, 아침, 저녁) | 시스템 예약 | 시스템 예약(최대 60개) | 앱이 켜져 있을 때 | 시스템 예약(최대 60개) |
+| 홈 화면 위젯 | 앱을 열지 않고 체크 | 누르면 앱이 열림, 쪽 넘김 버튼(iOS 17 이상) | 바탕화면 위젯과 트레이 | 없음 |
+| 기기 캘린더 연동 | O | O | 없음 | 없음 |
+
+### 아이폰 설치 (Mac 필요)
+
+1. Xcode와 Flutter 3.47.7을 설치하고 `flutter pub get`
+2. `open ios/Runner.xcworkspace`로 Xcode를 열고 Runner와 RoutiningWidget 두 타깃의 Signing에서 Team을 고름(무료 Apple ID는 7일마다 다시 설치, 그 이상은 연 99달러 Apple Developer Program)
+3. 두 타깃의 Signing & Capabilities에 App Group `group.com.sundo.myRoutine`이 있는지 확인함
+4. 아이폰을 연결하고 `flutter run --release`
+5. 홈 화면을 길게 눌러 "편집" > "위젯 추가"에서 루티닝(오늘의 루틴, 투두)을 고름. 중간과 큰 크기만 있음
+
+### 맥 설치
+
+- Releases의 `Routining-<버전>-macos.zip`을 풀어 응용 프로그램 폴더로 옮김. 서명이 없어서 처음에는 앱을 오른쪽 클릭 > "열기"로 한 번 허용함(안 되면 시스템 설정 > 개인정보 보호 및 보안에서 "그래도 열기")
+- 직접 빌드: `flutter build macos --release`
+
+### Mac 없이 확인
+
+- `.github/workflows/ios-build.yml`(수동 실행): 분석, 테스트, 서명 없는 아이폰 빌드(위젯 확장 포함), 맥 빌드와 zip 산출물
+- `.github/workflows/ios-simulator.yml`(수동 실행): 아이폰 시뮬레이터 통합 테스트, 위젯 Swift 로직 확인, 위젯 렌더링 이미지
 
 ## References
 

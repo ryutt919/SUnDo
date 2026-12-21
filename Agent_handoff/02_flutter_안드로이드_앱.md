@@ -1,4 +1,5 @@
 # Flutter 안드로이드 앱과 홈 화면 위젯 — 내 루틴
+- **v1.9.0 (2026-12-21) 아이폰 합침**: `SUnDo-ios` 사본을 없애고 `ios/`를 루트로 옮겼다. 아래의 `SUnDo-ios` 경로는 이제 루트 `ios/`, `integration_test/`를 가리킨다. 아이폰 차이는 `home_widget_service.dart`, `notification_service.dart`, `alarm_plan_use_case.dart`의 플랫폼 분기에 있다. 맥 앱(`macos/`)도 추가했다 — [v1.9.0 기록서](../mds/v1.9.0_아이폰과_맥/00_버전_기록서.md).
 
 ## Task Metadata
 - **Created/updated at**: 2026-10-17 15:24:49 KST
