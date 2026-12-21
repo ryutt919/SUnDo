@@ -14,6 +14,7 @@ Future<void> main() async {
   await Supabase.initialize(url: cloudUrl, publishableKey: cloudKey);
   final deps = await AppDependencies.create();
   if (HomeWidgetService.supported) {
+    await HomeWidgetService.configure();
     await HomeWidget.registerInteractivityCallback(widgetBackgroundCallback);
   }
   final desktop = DesktopWindow.supported ? (DesktopWindow()..init()) : null;

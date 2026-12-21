@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/time_wheel.dart';
 import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../data/services/home_widget_service.dart';
+import '../../../../data/services/notification_service.dart';
 import '../../../../domain/models/date_key.dart';
 import '../../../core/widgets.dart';
 import '../../home/views/modes_sheet.dart';
@@ -96,10 +97,10 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showModesSheet(context),
                 ),
-                // 알람은 안드로이드와 PC에서, 홈 화면 위젯과 기기 캘린더는 안드로이드에서만 쓴다
-                if (HomeWidgetService.supported || defaultTargetPlatform == TargetPlatform.windows) ...[
+                // 알람은 폰과 PC 모두, 홈 화면 위젯과 기기 캘린더는 폰(안드로이드, 아이폰)에서만 쓴다
+                if (NotificationService.supported) ...[
                 SectionTitle(HomeWidgetService.supported ? '알림과 위젯' : '알림'),
-                if (!HomeWidgetService.supported)
+                if (defaultTargetPlatform == TargetPlatform.windows)
                   const ListTile(subtitle: Text('PC 알림은 루티닝이 켜져 있을 때(트레이 포함) 울려요')),
                 ListTile(
                   title: const Text('루틴 알람'),
@@ -349,8 +350,11 @@ class SettingsScreen extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('홈 화면 위젯', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text('홈 화면 빈 곳을 길게 눌러 "위젯"에서 "루티닝"을 고르거나, 아래 버튼으로 바로 추가하세요.\n'
-                    '오늘의 루틴 위젯은 이모지 칸을 눌러 앱을 열지 않고 체크할 수 있어요.'),
+                Text(HomeWidgetService.isIos
+                    ? '홈 화면 빈 곳을 길게 누르고 왼쪽 위 "편집" > "위젯 추가"에서 "루티닝"을 고르세요.\n'
+                        '중간과 큰 크기가 있고, 위젯을 누르면 앱이 열려요.'
+                    : '홈 화면 빈 곳을 길게 눌러 "위젯"에서 "루티닝"을 고르거나, 아래 버튼으로 바로 추가하세요.\n'
+                        '오늘의 루틴 위젯은 이모지 칸을 눌러 앱을 열지 않고 체크할 수 있어요.'),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: canPin ? () { vm.pinTodayWidget(); Navigator.pop(sheetContext); } : null,

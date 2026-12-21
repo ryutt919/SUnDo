@@ -1,6 +1,6 @@
 name: iOS 시뮬레이터 통합 테스트 (수동 실행)
 
-# SUnDo-ios를 macOS 러너의 iOS 시뮬레이터에 실제로 띄워 통합 테스트를 돌리고,
+# 루티닝 아이폰 앱을 macOS 러너의 iOS 시뮬레이터에 실제로 띄워 통합 테스트를 돌리고,
 # 위젯 확장(RoutiningWidget.appex)이 앱에 포함되는지 확인한다. Actions 탭에서 직접 실행할 때만 돈다.
 on:
   workflow_dispatch:
@@ -8,14 +8,12 @@ on:
 jobs:
   simulator:
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: SUnDo-ios
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.7
           cache: true
       - run: flutter pub get
       - name: 시뮬레이터 켜기

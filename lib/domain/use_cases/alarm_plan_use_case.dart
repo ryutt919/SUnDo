@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../data/repositories/journal_repository.dart';
 import '../../data/repositories/routine_repository.dart';
 import '../models/date_key.dart';
@@ -28,7 +30,9 @@ class AlarmPlanUseCase {
   final RoutineAnalyzer _analyzer;
 
   static const horizonDays = 14;
-  static const maxAlarms = 400;
+  /// Android는 약 500개, 아이폰과 맥은 예약(대기) 알림이 64개까지라서 플랫폼에 맞춰 상한을 둔다.
+  static int get maxAlarms =>
+      defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS ? 60 : 400;
 
   /// [morning], [evening]은 'HH:mm' (빈 문자열이면 끔). 쉬는 날에는 울리지 않는다.
   List<AlarmSpec> build({DateTime? now, String morning = '', String evening = '', bool todos = true}) {

@@ -26,6 +26,7 @@ import '../domain/use_cases/widget_snapshot_use_case.dart';
 Future<void> widgetBackgroundCallback(Uri? uri) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (uri == null) return;
+  await HomeWidgetService.configure();
 
   final storage = await StorageService.create();
   final routine = RoutineRepository(storage);

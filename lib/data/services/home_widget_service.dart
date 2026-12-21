@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
-/// 안드로이드 홈 화면 위젯(네이티브 Kotlin)에 데이터를 넘기고 갱신을 요청한다.
+/// 홈 화면 위젯에 데이터를 넘기고 갱신을 요청한다.
+/// Android는 네이티브 Kotlin 위젯, 아이폰은 WidgetKit 확장(ios/RoutiningWidget)이 같은 `snapshot` JSON을 읽는다.
 class HomeWidgetService {
   static const _package = 'com.sundo.my_routine';
   static const todayProvider = '$_package.TodayWidgetProvider';
@@ -12,12 +13,34 @@ class HomeWidgetService {
   static const monthProvider = '$_package.MonthWidgetProvider';
   static const snapshotKey = 'snapshot';
 
-  /// 홈 화면 위젯은 안드로이드에만 있다. PC는 앱의 미니 창이 같은 역할을 한다.
-  static bool get supported => defaultTargetPlatform == TargetPlatform.android;
+  /// 아이폰 앱과 위젯 확장이 데이터를 나눠 쓰는 App Group. Xcode의 Signing & Capabilities와 같은 값이어야 한다.
+  static const appGroupId = 'group.com.sundo.myRoutine';
+
+  /// WidgetKit 위젯의 kind 이름(Swift의 `kind`와 같아야 한다).
+  static const iosWidgetKinds = ['RoutiningToday', 'RoutiningTodo'];
+
+  static bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// 홈 화면 위젯은 안드로이드와 아이폰에 있다. Windows는 앱의 미니 창이 같은 역할을 한다.
+  static bool get supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || _isIos);
+
+  /// 아이폰은 앱에서 위젯을 직접 추가할 수 없고, 앱을 열지 않고 체크하는 동작도 없다.
+  static bool get isIos => _isIos;
+
+  /// 앱이 시작할 때 한 번 호출한다. 아이폰에서만 App Group을 지정한다.
+  static Future<void> configure() async {
+    if (_isIos) await HomeWidget.setAppGroupId(appGroupId);
+  }
 
   Future<void> push(Map<String, dynamic> snapshot) async {
     if (!supported) return;
     await HomeWidget.saveWidgetData<String>(snapshotKey, jsonEncode(snapshot));
+    if (_isIos) {
+      for (final kind in iosWidgetKinds) {
+        await HomeWidget.updateWidget(iOSName: kind);
+      }
+      return;
+    }
     await HomeWidget.updateWidget(qualifiedAndroidName: todayProvider);
     await HomeWidget.updateWidget(qualifiedAndroidName: todoProvider);
     await HomeWidget.updateWidget(qualifiedAndroidName: weekProvider);
@@ -25,7 +48,7 @@ class HomeWidgetService {
   }
 
   Future<bool> get supportsPinning async =>
-      supported && ((await HomeWidget.isRequestPinWidgetSupported()) ?? false);
+      supported && !_isIos && ((await HomeWidget.isRequestPinWidgetSupported()) ?? false);
 
   Future<void> requestPin(String qualifiedName) => HomeWidget.requestPinWidget(qualifiedAndroidName: qualifiedName);
 }
