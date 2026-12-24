@@ -89,10 +89,11 @@ class JournalRepository extends ChangeNotifier {
     String date, {
     bool done = false,
     String time = '',
+    String? id,
   }) async {
     await _refreshTodos();
     final todo = Todo(
-      id: newId(),
+      id: id ?? newId(),
       text: text,
       date: date,
       done: done,

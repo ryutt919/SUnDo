@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/notion_delete.dart';
 import '../../../core/time_wheel.dart';
+import '../../../../data/repositories/notion_repository.dart';
 import '../../../../data/repositories/journal_repository.dart';
 import '../../../../data/repositories/calendar_repository.dart';
 import '../../../../domain/models/date_key.dart';
@@ -99,6 +103,7 @@ class _TodoDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<TodoEditorViewModel>();
+    final page = vm.isNew ? null : context.watch<NotionRepository?>()?.pageUrl(vm.existing!.id);
     return AlertDialog(
       title: Text(vm.isNew ? '투두 추가' : '투두 편집'),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -136,11 +141,20 @@ class _TodoDialog extends StatelessWidget {
           const SizedBox(height: 8),
           const Text('읽기 전용 캘린더 일정이에요. 날짜와 시간은 원본 캘린더에서 바꿔 주세요'),
         ],
+        if (page != null) ...[
+          const SizedBox(height: 8),
+          TextButton.icon(
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('노션에서 열기'),
+            onPressed: () => launchUrl(Uri.parse(page), mode: LaunchMode.externalApplication),
+          ),
+        ],
       ]),
       actions: [
         if (!vm.isNew)
           TextButton(
             onPressed: () async {
+              if (!await confirmNotionDeletion(context, {vm.existing!.id})) return;
               await vm.delete();
               if (context.mounted) Navigator.pop(context);
             },

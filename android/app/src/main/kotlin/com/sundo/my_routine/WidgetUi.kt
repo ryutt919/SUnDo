@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetPlugin
 import java.util.Calendar
 
@@ -34,6 +34,23 @@ object WidgetUi {
         else -> if (today) R.drawable.widget_dot_none_today else R.drawable.widget_dot_none
     }
 
+    /** 오늘의 루틴과 투두 위젯 목록의 한 행. */
+    fun rowView(context: Context, r: WidgetRow): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.widget_row_item)
+        v.setInt(R.id.row, "setBackgroundResource", rowBackground(r.color))
+        v.setTextViewText(R.id.time, r.time.ifEmpty { "언제든" })
+        v.setTextViewText(R.id.name, if (r.kind == "todo") r.name else "${r.emoji} ${r.name}")
+        v.setTextViewText(R.id.check, if (r.done) r.emoji else "")
+        v.setInt(
+            R.id.check, "setBackgroundResource",
+            if (r.done) R.drawable.widget_check_done else R.drawable.widget_check,
+        )
+        // 체크 버튼만 RowWidgetProvider의 PendingIntent 틀(WidgetCheckReceiver)에 data를 채운다. 행 본문은 무동작.
+        val action = if (r.kind == "todo") "toggletodo" else "toggle"
+        v.setOnClickFillInIntent(R.id.check, Intent().setData(Uri.parse("myroutine://$action?id=${r.id}")))
+        return v
+    }
+
     /** 위젯을 누르면 앱을 연다. */
     fun openAppIntent(context: Context): PendingIntent {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -44,10 +61,6 @@ object WidgetUi {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
-
-    /** 앱을 열지 않고 Dart 백그라운드 콜백을 실행하는 PendingIntent. */
-    fun backgroundIntent(context: Context, uri: String): PendingIntent =
-        HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse(uri))
 
     const val ACTION_MIDNIGHT = "com.sundo.my_routine.ACTION_MIDNIGHT_REFRESH"
 
@@ -77,7 +90,7 @@ object WidgetUi {
     fun handleRefreshBroadcast(context: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, ACTION_MIDNIGHT -> {
-                backgroundIntent(context, "myroutine://refresh").send()
+                WidgetWork.enqueue(context, "myroutine://refresh")
                 scheduleMidnightRefresh(context)
             }
         }
@@ -87,7 +100,7 @@ object WidgetUi {
     fun onWidgetUpdate(context: Context, snapshot: WidgetSnapshot?) {
         scheduleMidnightRefresh(context)
         if (snapshot != null && snapshot.isStale) {
-            backgroundIntent(context, "myroutine://refresh").send()
+            WidgetWork.enqueue(context, "myroutine://refresh")
         }
     }
 }

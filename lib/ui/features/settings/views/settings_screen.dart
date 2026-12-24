@@ -11,6 +11,7 @@ import '../../../core/widgets.dart';
 import '../../home/views/modes_sheet.dart';
 import '../view_models/settings_view_model.dart';
 import 'cloud_sync_section.dart';
+import 'notion_section.dart';
 
 /// 시각을 고르는 알람 설정 줄. 값이 비어 있으면 꺼진 상태다.
 class _AlarmTile extends StatelessWidget {
@@ -196,6 +197,7 @@ class SettingsScreen extends StatelessWidget {
                 ],
                 ],
                 const CloudSyncSection(),
+                const NotionSection(),
                 const SectionTitle('데이터'),
                 ListTile(
                   title: const Text('백업 내보내기'),

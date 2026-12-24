@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../domain/models/journal_models.dart';
 import '../../../core/app_theme.dart';
+import '../../../core/notion_delete.dart';
 import '../../../core/widgets.dart';
 import '../../habit_form/views/add_menu_sheet.dart';
 import '../../manage/view_models/bulk_delete_view_model.dart';
@@ -48,7 +49,10 @@ class TodosScreen extends StatelessWidget {
                       leading: t.done ? '✅' : '',
                     ),
                 ],
-                onDelete: vm.deleteMany,
+                onDelete: (ids) async {
+                  await confirmNotionDeletion(context, ids, cancellable: false);
+                  await vm.deleteMany(ids);
+                },
               ),
             ),
         ],
@@ -109,6 +113,7 @@ class _Section extends StatelessWidget {
               color: AppColors.red,
               child: const Icon(Icons.delete, color: Colors.white),
             ),
+            confirmDismiss: (_) => confirmNotionDeletion(context, {t.id}),
             onDismissed: (_) => vm.delete(t),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),

@@ -8,6 +8,7 @@ import '../../../app/app_dependencies.dart';
 import '../../../app/widget_link.dart';
 import '../../../domain/models/date_key.dart';
 import '../goals/views/goals_screen_entry.dart';
+import '../../core/notion_delete.dart';
 import '../habit_form/views/add_menu_sheet.dart';
 import '../habit_form/views/habit_form_screen.dart';
 import '../home/view_models/home_view_model.dart';
@@ -38,12 +39,31 @@ class _AppShellState extends State<AppShell> {
     // 위젯의 "+" 버튼으로 앱이 열리면(꺼져 있던 경우와 켜져 있던 경우 모두) 해당 추가 화면을 연다.
     HomeWidget.initiallyLaunchedFromHomeWidget().then(_onWidgetLink);
     _linkSub = HomeWidget.widgetClicked.listen(_onWidgetLink);
+    widget.deps.notion.addListener(_askNotionDeletion);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askNotionDeletion());
   }
 
   @override
   void dispose() {
     _linkSub?.cancel();
+    widget.deps.notion.removeListener(_askNotionDeletion);
     super.dispose();
+  }
+
+  bool _asking = false;
+
+  /// 캘린더에서 지운 일정이 노션에도 있으면 노션에서도 지울지 묻는다.
+  Future<void> _askNotionDeletion() async {
+    final notion = widget.deps.notion;
+    if (_asking || !mounted || notion.asks.isEmpty) return;
+    _asking = true;
+    try {
+      final titles = notion.asks.values.toList();
+      final trash = await askNotionTrash(context, titles, fromCalendar: true);
+      if (trash != null) await notion.answerAsks(trash: trash);
+    } finally {
+      _asking = false;
+    }
   }
 
   void _onWidgetLink(Uri? uri) {

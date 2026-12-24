@@ -40,6 +40,8 @@ class _FakeBackend implements CloudBackend {
 
   @override
   void Function() listen(void Function() onChange) => () {};
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {

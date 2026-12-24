@@ -32,9 +32,22 @@ class HomeWidgetService {
     if (_isIos) await HomeWidget.setAppGroupId(appGroupId);
   }
 
-  Future<void> push(Map<String, dynamic> snapshot) async {
+  /// 지금 위젯에 보이는 투두의 순서.
+  Future<List<String>> shownTodos() async {
+    final raw = await HomeWidget.getWidgetData<String>(snapshotKey);
+    if (raw == null) return const [];
+    return [for (final t in (jsonDecode(raw) as Map)['todos'] as List? ?? const []) '${(t as Map)['id']}'];
+  }
+
+  /// [saved]는 저장을 마친 체크의 키와 누른 시각. 안드로이드 위젯이 저장을 기다리며 겹쳐 보이던 표시를 지운다.
+  /// 그사이 다시 눌렀으면 시각이 달라지므로 남겨 둔다.
+  Future<void> push(Map<String, dynamic> snapshot, {(String key, String at)? saved}) async {
     if (!supported) return;
     await HomeWidget.saveWidgetData<String>(snapshotKey, jsonEncode(snapshot));
+    if (saved != null) {
+      final pending = await HomeWidget.getWidgetData<String>(saved.$1);
+      if (pending != null && pending.endsWith('|${saved.$2}')) await HomeWidget.saveWidgetData<String>(saved.$1, null);
+    }
     if (_isIos) {
       for (final kind in iosWidgetKinds) {
         await HomeWidget.updateWidget(iOSName: kind);

@@ -35,6 +35,17 @@
                 android:textColor="@color/widget_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
+
+            <!-- 목록 위에 띄우면 아래쪽 행의 체크 버튼을 가려서 제목 줄에 둔다 -->
+            <ImageView
+                android:id="@+id/add_button"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/widget_add_bg"
+                android:contentDescription="@string/widget_add_description"
+                android:padding="11dp"
+                android:src="@drawable/widget_add_plus" />
         </LinearLayout>
 
         <ProgressBar
@@ -56,7 +67,7 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
-        <!-- 모든 항목을 손가락으로 밀어 본다. 마지막 행이 + 버튼에 가리지 않게 아래 여백을 둔다. -->
+        <!-- 모든 항목을 손가락으로 밀어 본다. -->
         <ListView
             android:id="@+id/list"
             android:layout_width="match_parent"
@@ -67,18 +78,6 @@
             android:divider="@android:color/transparent"
             android:dividerHeight="4dp"
             android:listSelector="@android:color/transparent"
-            android:paddingBottom="64dp"
             android:scrollbars="none" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/add_button"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_gravity="bottom|end"
-        android:background="@drawable/widget_add_bg"
-        android:contentDescription="@string/widget_add_description"
-        android:elevation="4dp"
-        android:padding="14dp"
-        android:src="@drawable/widget_add_plus" />
 </FrameLayout>

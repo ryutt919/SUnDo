@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/repositories/cloud_sync_repository.dart';
 import '../data/repositories/journal_repository.dart';
+import '../data/repositories/notion_repository.dart';
 import '../data/repositories/routine_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/template_repository.dart';
@@ -67,6 +68,7 @@ class _RoutiningAppState extends State<RoutiningApp> with WidgetsBindingObserver
         Provider<PhotoService>.value(value: d.photos),
         ChangeNotifierProvider<HabitTimerManager>.value(value: d.timers),
         ChangeNotifierProvider<CloudSyncRepository>.value(value: d.cloud),
+        ChangeNotifierProvider<NotionRepository?>.value(value: d.notion),
       ],
       child: Consumer<SettingsRepository>(
         builder: (_, settings, _) => MaterialApp(

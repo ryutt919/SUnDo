@@ -58,6 +58,9 @@ class CalendarRepository extends ChangeNotifier {
   final CalendarService _service;
   final JournalRepository _journal;
 
+  /// 캘린더에서 지운 일정 때문에 투두를 지웠을 때 부른다.
+  Future<void> Function(Todo)? onTodoDeleted;
+
   bool _enabled = false;
   bool _pullChanges = true;
   bool _importNew = true; // 새로 연동하면 캘린더 일정이 자동으로 투두에 들어온다
@@ -399,7 +402,9 @@ class CalendarRepository extends ChangeNotifier {
                 _title(latest) == _normalizedTitle(link.title) &&
                 latest.date == link.date &&
                 latest.time == link.time) {
-              await _journal.deleteTodoIfUnchanged(snapshot.id, snapshot);
+              if (await _journal.deleteTodoIfUnchanged(snapshot.id, snapshot)) {
+                await onTodoDeleted?.call(snapshot);
+              }
             }
             _links.remove(snapshot.id);
             processed++;

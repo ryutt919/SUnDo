@@ -33,6 +33,15 @@
                 android:textColor="@color/widget_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/widget_add_bg"
+                android:contentDescription="@string/widget_add_description"
+                android:padding="11dp"
+                android:src="@drawable/widget_add_plus" />
         </LinearLayout>
 
         <ProgressBar
@@ -129,13 +138,4 @@
                 android:textSize="30sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <ImageView
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_gravity="bottom|end"
-        android:background="@drawable/widget_add_bg"
-        android:contentDescription="@string/widget_add_description"
-        android:padding="14dp"
-        android:src="@drawable/widget_add_plus" />
 </FrameLayout>

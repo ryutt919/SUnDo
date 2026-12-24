@@ -48,6 +48,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // WidgetWork가 쓴다. home_widget 0.10.0과 같은 버전
+    implementation("androidx.work:work-runtime-ktx:2.11.2")
 }
 
 flutter {

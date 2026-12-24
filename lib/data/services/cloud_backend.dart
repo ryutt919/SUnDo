@@ -30,6 +30,15 @@ abstract interface class CloudBackend {
   Future<bool> signUp(String email, String password);
   Future<void> signOut();
 
+  /// 비밀번호 재설정용 인증 코드를 메일로 보낸다.
+  Future<void> sendResetCode(String email);
+
+  /// 메일로 받은 코드를 확인한다. 맞으면 그 계정으로 로그인된다.
+  Future<void> verifyResetCode(String email, String code);
+
+  /// 로그인한 계정의 비밀번호를 바꾼다.
+  Future<void> changePassword(String password);
+
   Future<Map<String, RemoteEntry>> fetchAll();
 
   /// 값을 올리고 서버가 정한 수정 시각을 돌려준다.
@@ -69,6 +78,16 @@ class SupabaseBackend implements CloudBackend {
 
   @override
   Future<void> signOut() => _client.auth.signOut();
+
+  @override
+  Future<void> sendResetCode(String email) => _client.auth.resetPasswordForEmail(email);
+
+  @override
+  Future<void> verifyResetCode(String email, String code) =>
+      _client.auth.verifyOTP(email: email, token: code, type: OtpType.recovery);
+
+  @override
+  Future<void> changePassword(String password) => _client.auth.updateUser(UserAttributes(password: password));
 
   @override
   Future<Map<String, RemoteEntry>> fetchAll() async {

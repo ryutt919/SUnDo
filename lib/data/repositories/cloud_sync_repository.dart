@@ -81,6 +81,12 @@ class CloudSyncRepository extends ChangeNotifier {
 
   Future<bool> signUp(String email, String password) => _backend.signUp(email.trim(), password);
 
+  Future<void> sendResetCode(String email) => _backend.sendResetCode(email.trim());
+
+  Future<void> verifyResetCode(String email, String code) => _backend.verifyResetCode(email.trim(), code.trim());
+
+  Future<void> changePassword(String password) => _backend.changePassword(password);
+
   /// 로그아웃하면 맞춘 기록을 지운다. 다른 계정으로 들어가면 그 계정의 데이터를 처음부터 받아야 하기 때문이다.
   Future<void> signOut() async {
     await _backend.signOut();

@@ -33,6 +33,13 @@
 - **Implementation**: Flutter가 `snapshot` JSON을 home_widget으로 저장하고 위젯 갱신 요청. Kotlin은 [TodayWidgetProvider.kt](../android/app/src/main/kotlin/com/sundo/my_routine/TodayWidgetProvider.kt), WeekWidgetProvider.kt, MonthWidgetProvider.kt가 JSON을 읽어 RemoteViews로 그림. 체크는 `myroutine://toggle?id=` 백그라운드 콜백([widget_background.dart](../lib/app/widget_background.dart))이 저장소를 바꾸고 위젯을 다시 그림. 자정에 DATE_CHANGED 방송을 받아 `myroutine://refresh`로 새 날 데이터를 만듦
 - **Rationale**: PWA로는 위젯을 만들 수 없어 Flutter와 네이티브 위젯으로 전환. 위젯은 라이트 테마 고정(다크 모드 대응 미구현)
 
+### 위젯 체크 처리 (v1.10.0)
+- **Current value/logic**: 체크 버튼 → [WidgetCheckReceiver](../android/app/src/main/kotlin/com/sundo/my_routine/WidgetWork.kt)가 `pending:<habit|todo>:<id>`에 바뀐 값을 적고 위젯을 바로 다시 그림 → WorkManager로 Dart 콜백 실행 → 저장, 위젯 갱신, pending 삭제 → 서버 동기화, 알람, 노션
+- **Implementation**: `WidgetSnapshot.load`가 snapshot에 pending을 겹쳐 읽음(10분 지나면 무시). 요청에는 `done`, `date`, `at`을 실어 두 번 처리돼도 같음. Dart 저장은 `applyWidgetAction`, 뒤처리는 `_followUp`이 모아서 함. Android 12 이상은 행을 `RemoteCollectionItems`로 직접 담고, 이하는 RowWidgetService를 씀
+- **Rationale**: home_widget의 기본 수신기는 `APPEND`라 한 번 실패하면 뒤의 체크가 모두 버려짐. `keepPending`의 빈 작업을 없애면 체크 1초 뒤 목록이 깜빡임(WorkManager가 수신기를 끄며 PACKAGE_CHANGED가 나감)
+- **주의**: `WidgetWork`의 작업 이름과 데이터 키는 home_widget 0.10.0 내부 값과 같아야 함. 플러그인을 올리면 확인할 것
+- **테스트**: [15_widget_check_test.dart](../test/data/15_widget_check_test.dart)
+
 ### 알람
 - **Current value/logic**: 습관별 알람과 아침/저녁 전체 알람을 앞으로 14일치, 해야 하는 날과 쉬는 날을 반영해 예약. 데이터가 바뀔 때마다 다시 예약
 - **Implementation**: [alarm_plan_use_case.dart](../lib/domain/use_cases/alarm_plan_use_case.dart), [notification_service.dart](../lib/data/services/notification_service.dart). 정확 알람 권한이 없으면 부정확 모드로 예약

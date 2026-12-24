@@ -11,6 +11,9 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/template_repository.dart';
 import '../data/services/backup_service.dart';
 import '../data/services/home_widget_service.dart';
+import '../data/repositories/notion_repository.dart';
+import '../data/services/notion_api.dart';
+import '../data/services/notion_server.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/photo_service.dart';
 import '../data/services/storage_service.dart';
@@ -39,6 +42,7 @@ class AppDependencies {
     required this.timers,
     required this.calendar,
     required this.cloud,
+    required this.notion,
   });
 
   final StorageService storage;
@@ -57,6 +61,7 @@ class AppDependencies {
   final HabitTimerManager timers;
   final CalendarRepository calendar;
   final CloudSyncRepository cloud;
+  final NotionRepository notion;
 
   static Future<AppDependencies> create() async {
     final storage = await StorageService.create();
@@ -69,7 +74,13 @@ class AppDependencies {
 
     final calendar = CalendarRepository(storage, CalendarService(), journal);
 
-    await Future.wait([routine.load(), journal.load(), settings.load(), calendar.load(), notifications.init()]);
+    final notionServer = SupabaseNotionServer(Supabase.instance.client);
+    final notion = NotionRepository(storage, notionServer, NotionHttpApi(notionServer.token), journal);
+    calendar.onTodoDeleted = notion.askAboutDeleted;
+
+    await Future.wait([
+      routine.load(), journal.load(), settings.load(), calendar.load(), notion.load(), notifications.init(),
+    ]);
 
     late final AppDependencies deps;
     final cloud = CloudSyncRepository(
@@ -95,6 +106,7 @@ class AppDependencies {
       timers: HabitTimerManager(routine),
       calendar: calendar,
       cloud: cloud,
+      notion: notion,
     );
   }
 

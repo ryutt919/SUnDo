@@ -15,10 +15,16 @@ class WidgetSnapshotUseCase {
   final JournalRepository? _journal;
 
   /// 위젯에 보일 투두: 오늘 투두와 지난 미완료 투두. 안 한 것이 먼저.
-  List<Todo> _widgetTodos(String today) {
+  /// [order]가 있으면 그 순서를 지킨다. 위젯에서 연달아 체크할 때 다음 항목이 손가락 밑에서 밀리지 않게 한다.
+  List<Todo> _widgetTodos(String today, List<String> order) {
     final all = _journal?.visibleTodos ?? const <Todo>[];
     final list = sortTodos(all.where((t) => t.date == today || (!t.done && t.date.compareTo(today) < 0)));
-    return [...list.where((t) => !t.done), ...list.where((t) => t.done)];
+    final sorted = [...list.where((t) => !t.done), ...list.where((t) => t.done)];
+    if (order.isEmpty) return sorted;
+    return [
+      for (final id in order) ...sorted.where((t) => t.id == id),
+      ...sorted.where((t) => !order.contains(t.id)),
+    ];
   }
 
   /// 위젯 행에 보일 투두의 날짜와 시간 문구: "오늘", "오늘 14:30", "10-16 이월 14:30".
@@ -27,7 +33,7 @@ class WidgetSnapshotUseCase {
     return t.hasTime ? '$base ${t.time}' : base;
   }
 
-  Map<String, dynamic> build() {
+  Map<String, dynamic> build({List<String> todoOrder = const []}) {
     final today = _analyzer.today;
     final st = _analyzer.dayStat(today);
     final due = _analyzer.dueHabits(today);
@@ -38,7 +44,7 @@ class WidgetSnapshotUseCase {
         if (_analyzer.isDue(h, today)) h
     ];
     final habits = [...due, ...weekly];
-    final todos = _widgetTodos(today);
+    final todos = _widgetTodos(today, todoOrder);
     final todoDone = todos.where((t) => t.done).length;
 
     final ws = weekStartKey(today);
@@ -97,6 +103,7 @@ class WidgetSnapshotUseCase {
                 : (h.time.isNotEmpty ? h.time : h.context),
             'done': _routine.isDone(h.id, today),
             'color': h.color,
+            'counted': h.repeat.type != RepeatType.weekly,
           }
       ],
       'todoDone': todoDone,
